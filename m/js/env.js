@@ -33,6 +33,7 @@ window.WN_ENV = (function () {
         AUTH_BASE: isBundled ? ORIGIN + PATH + '/auth/' : '../auth/',
         BUNDLED:   isBundled,
         APP_NAME:  '__APP_NAME__',            // e.g. Northwind — shown on login + topbar
-        APP_SLUG:  '__APP_SLUG__'             // e.g. northwind — error-log source_app
+        APP_SLUG:  '__APP_SLUG__',            // e.g. northwind — error-log source_app
+        APP_SCHEME: 'childapp'               // Google/Apple sign-in comes back on <slug>://open/auth (provisioning renames childapp)
     };
 })();
