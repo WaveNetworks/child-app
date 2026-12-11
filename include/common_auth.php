@@ -5,6 +5,11 @@
  * Used by child-app/auth/ pages (login, register, forgot, etc.).
  */
 
+// 0. "Email me a sign-in code" (core loginCodeFunctions.php). Also what lets Google / Apple sign-in
+//    connect to an existing password account: core emails a code to prove the inbox, then links.
+//    Without it core refuses ("An account already uses …").
+define('WN_LOGIN_CODE', true);
+
 // 1. Include admin's auth bootstrap — provides: autoload, admin config, $db,
 //    helpers, admin migrations, session (no guard), definition, loginActions + apiActions.
 include(__DIR__ . '/../../admin/include/common_auth.php');
