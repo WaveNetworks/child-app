@@ -68,6 +68,13 @@ jobs:
         run: composer install --no-dev --no-interaction --optimize-autoloader
         working-directory: admin
 
+      # Static security pass (core scripts/code-audit, nokemo task #2974): fails only on a HIGH
+      # finding whose key is not in .code-audit-baseline.json (triaged false positives, each with
+      # a reason). DB-free, no network.
+      - name: Code audit (no new HIGH findings)
+        run: python3 ../admin/scripts/code-audit/code-audit.py --ci . --baseline .code-audit-baseline.json --repo ${{ github.repository }}
+        working-directory: ${{ env.CHILD_APP_SLUG }}
+
       - name: Install child-app npm dependencies & build CSS
         run: |
           if [ -f package.json ]; then

@@ -1,0 +1,5 @@
+{
+ "_comment": "Accepted code-audit findings (nokemo task #2974). CI fails only on a HIGH whose key is not listed here. Add a key ONLY for a triaged false positive, with its reason in accepted_why. Keys: python3 ../admin/scripts/code-audit/code-audit.py --print-keys . --repo WaveNetworks/<this repo>",
+ "accepted": [],
+ "accepted_why": {}
+}
