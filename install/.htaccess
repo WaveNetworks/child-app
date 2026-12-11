@@ -1,4 +1,7 @@
-# Allow only index.php, deny everything else
+# The web installer is denied outright. Provisioning writes config/config.php over
+# SSH, so nothing on a live host needs install/index.php, and until config.php
+# exists it would let any visitor write one (task #2972).
+# Manual install: delete this file, run the installer, then put it back.
 <IfModule mod_authz_core.c>
     Require all denied
 </IfModule>
@@ -6,13 +9,3 @@
     Order allow,deny
     Deny from all
 </IfModule>
-
-<Files "index.php">
-    <IfModule mod_authz_core.c>
-        Require all granted
-    </IfModule>
-    <IfModule !mod_authz_core.c>
-        Order allow,deny
-        Allow from all
-    </IfModule>
-</Files>
