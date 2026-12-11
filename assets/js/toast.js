@@ -50,14 +50,26 @@
      * Show a toast notification.
      *
      * @param {string} type    - 'success' | 'danger' | 'warning' | 'info'
-     * @param {string} message - HTML-safe message text
-     * @param {object} opts    - Optional: { delay: ms, title: string }
+     * @param {string} message - plain text; escaped (task #2979). Only a literal <br> survives,
+     *                           because flash errors are implode('<br>', $errs) everywhere.
+     * @param {object} opts    - Optional: { delay: ms, title: string, html: true for TRUSTED markup only }
      */
+    function esc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function safeText(s) {
+        return esc(s).replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+    }
+
     window.showToast = function (type, message, opts) {
         opts = opts || {};
-        var delay = opts.delay || AUTO_HIDE_MS;
-        var title = opts.title || labels[type] || 'Notice';
-        var icon  = icons[type] || icons.info;
+        var delay = parseInt(opts.delay, 10) || AUTO_HIDE_MS;
+        if (!icons[type]) type = 'info';
+        var title = opts.html ? (opts.title || labels[type] || 'Notice') : esc(opts.title || labels[type] || 'Notice');
+        message   = opts.html ? message : safeText(message);
+        var icon  = icons[type];
         var id    = 'toast-' + (++counter);
 
         var html =
