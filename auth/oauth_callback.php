@@ -35,9 +35,9 @@ if ($user) {
     // Existing user — log them in
     if (!$user['oauth_provider']) {
         // Link OAuth to existing account
-        $safe_provider = sanitize($provider, SQL);
-        $safe_id = sanitize($userData['oauth_id'], SQL);
-        db_query("UPDATE user SET oauth_provider = '$safe_provider', oauth_id = '$safe_id' WHERE user_id = '{$user['user_id']}'");
+        // Bound, never interpolated (security #2975): these come from the provider's response.
+        db_query_prepared("UPDATE user SET oauth_provider = ?, oauth_id = ? WHERE user_id = ?",
+                          [(string)$provider, (string)$userData['oauth_id'], (int)$user['user_id']]);
     }
 
     // Check 2FA
@@ -65,20 +65,17 @@ if ($user) {
     }
 
     $shard_id = get_least_loaded_shard();
-    $safe_email    = sanitize($userData['email'], SQL);
-    $safe_provider = sanitize($provider, SQL);
-    $safe_oid      = sanitize($userData['oauth_id'], SQL);
-
-    $r = db_query("INSERT INTO user (email, shard_id, is_confirmed, oauth_provider, oauth_id, created_date)
-                    VALUES ('$safe_email', '$shard_id', 1, '$safe_provider', '$safe_oid', NOW())");
+    $r = db_query_prepared("INSERT INTO user (email, shard_id, is_confirmed, oauth_provider, oauth_id, created_date)
+                            VALUES (?, ?, 1, ?, ?, NOW())",
+                           [(string)$userData['email'], $shard_id, (string)$provider, (string)$userData['oauth_id']]);
 
     if ($r) {
         $new_id = db_insert_id();
         $nameParts = explode(' ', $userData['name'], 2);
 
         prime_shard($shard_id);
-        db_query_shard($shard_id, "INSERT INTO user_profile (user_id, first_name, last_name, created)
-                        VALUES ('$new_id', '" . sanitize($nameParts[0] ?? '', SQL) . "', '" . sanitize($nameParts[1] ?? '', SQL) . "', NOW())");
+        db_query_shard_prepared($shard_id, "INSERT INTO user_profile (user_id, first_name, last_name, created) VALUES (?, ?, ?, NOW())",
+                                [(int)$new_id, (string)($nameParts[0] ?? ''), (string)($nameParts[1] ?? '')]);
 
         $_SESSION['shard_id'] = $shard_id;
         create_home_dir_id($new_id);
