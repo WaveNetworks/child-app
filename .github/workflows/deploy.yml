@@ -138,6 +138,14 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
 
+      # Emailed links (reset, confirm, sign-in) use this origin, never the request Host
+      # header (task #2979 pattern 4). Repo variable CANONICAL_BASE_URL, e.g. https://foo.com
+      - name: Canonical origin for emailed links
+        if: ${{ vars.CANONICAL_BASE_URL != '' }}
+        run: |
+          mkdir -p staging/admin/config
+          printf '%s\n' "${{ vars.CANONICAL_BASE_URL }}" > staging/admin/config/canonical_origin.txt
+
       - name: Deploy via rsync
         run: |
           # No --delete-after: server has user uploads, files, and config
