@@ -6,7 +6,8 @@
     RewriteEngine On
 
     # Block access to sensitive directories
-    RewriteRule ^(include|config|views|snippets|db_migrations|install|docker)(/|$) - [F,L]
+    # scripts/ tools/ tests/ are CLI probes and seeders deployed with the app; never web-runnable (2026-12-11 audit)
+    RewriteRule ^(include|config|views|snippets|db_migrations|install|docker|scripts|tools|tests)(/|$) - [F,L]
 
     # Pretty URLs (optional - index.php handles routing)
     RewriteCond %{REQUEST_FILENAME} !-f
