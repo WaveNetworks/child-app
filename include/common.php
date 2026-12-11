@@ -44,6 +44,8 @@ $child_db = new PDO(
     "mysql:host=$child_db_host;dbname=$child_db_name;charset=utf8mb4",
     $child_db_user, $child_db_pass
 );
+// sanitize() is addslashes: only safe while NO_BACKSLASH_ESCAPES is off, so strip it (2026-12-11 audit).
+$child_db->exec("SET sql_mode = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', @@SESSION.sql_mode, ','), ',NO_BACKSLASH_ESCAPES,', ','))");
 $child_db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 // 4. Include child DB helpers and migration functions (before glob, so they're available)

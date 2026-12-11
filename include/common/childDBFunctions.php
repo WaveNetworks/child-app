@@ -83,6 +83,8 @@ function child_prime_shard($shard_id) {
             $cfg['pass'],
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
         );
+        // sanitize() is addslashes: only safe while NO_BACKSLASH_ESCAPES is off, so strip it (2026-12-11 audit).
+        $conn->exec("SET sql_mode = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', @@SESSION.sql_mode, ','), ',NO_BACKSLASH_ESCAPES,', ','))");
         $child_shard_connections[$shard_id] = $conn;
         return $conn;
     } catch (PDOException $e) {
