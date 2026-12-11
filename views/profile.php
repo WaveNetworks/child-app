@@ -644,7 +644,7 @@ if (!in_array($tab, $validTabs)) { $tab = 'profile'; }
     </div><!-- /.tab-content -->
 </div><!-- /.card -->
 
-<script src="../assets/js/tabdrop.js"></script>
+<script src="../assets/js/tabdrop.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/tabdrop.js') ?>"></script>
 <script>
 // Enable delete button only when user types DELETE
 (function(){

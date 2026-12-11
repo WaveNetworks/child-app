@@ -333,15 +333,15 @@ $core_asset = function ($rel) {
 <script src="<?= h($core_asset('assets/js/bs-init.js')) ?>"></script>
 <script src="<?= h($core_asset('assets/js/sidebar.js')) ?>"></script>
 <script src="<?= h($core_asset('assets/js/color-mode.js')) ?>"></script>
-<script src="../assets/js/modal.js"></script>
-<script src="../assets/js/theme.js"></script>
-<script src="../assets/js/toast.js"></script>
+<script src="../assets/js/modal.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/modal.js') ?>"></script>
+<script src="../assets/js/theme.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
+<script src="../assets/js/toast.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/toast.js') ?>"></script>
 <!-- SCAFFOLD:DEMO-START -->
-<script src="../assets/js/search.js"></script>
+<script src="../assets/js/search.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/search.js') ?>"></script>
 <!-- SCAFFOLD:DEMO-END -->
-<script src="../assets/js/page-nav.js"></script>
+<script src="../assets/js/page-nav.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/page-nav.js') ?>"></script>
 <script src="<?= h($core_asset('assets/js/notifications.js')) ?>"></script>
-<script src="../assets/js/bg-canvas.js"></script>
+<script src="../assets/js/bg-canvas.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/bg-canvas.js') ?>"></script>
 <?php if (file_exists(__DIR__ . '/../snippets/feedback_tab.php')) { include(__DIR__ . '/../snippets/feedback_tab.php'); } ?>
 </body>
 </html>
