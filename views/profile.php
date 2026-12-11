@@ -56,13 +56,6 @@ if (!in_array($tab, $validTabs)) { $tab = 'profile'; }
 ?>
 
 <style>
-/* Tabdrop: hide overflowed tabs, style the "More" dropdown */
-[data-tabdrop] { flex-wrap: nowrap !important; overflow: hidden; }
-[data-tabdrop] .nav-link { white-space: nowrap; }
-.tabdrop-hidden { display: none !important; }
-.tabdrop-more .dropdown-menu { min-width: 12rem; }
-.tabdrop-more .dropdown-item.active { font-weight: 600; }
-.tabdrop-more > .nav-link.active { border-color: var(--bs-nav-tabs-link-active-border-color, #dee2e6); border-bottom-color: transparent; }
 
 /* Profile wall header — uses --bs-emphasis-color so it adapts to any theme/mode */
 .profile-wall-header {
@@ -82,7 +75,8 @@ if (!in_array($tab, $validTabs)) { $tab = 'profile'; }
 <div class="card">
     <!-- Tab navigation with tabdrop -->
     <div class="card-header p-0">
-        <ul class="nav nav-tabs card-header-tabs px-2 pt-2" data-tabdrop role="tablist">
+        <?php // mx-0 mb-0: the header has no padding (p-0), so card-header-tabs' negative margins pushed the tabs past it (owner 2026-12-11). Tab overflow CSS lives in tabdrop.js. ?>
+        <ul class="nav nav-tabs card-header-tabs mx-0 mb-0 px-2 pt-2" data-tabdrop role="tablist">
             <li class="nav-item" role="presentation">
                 <a class="nav-link <?= $tab === 'profile' ? 'active' : '' ?>" id="tab-profile" data-bs-toggle="tab"
                    href="#pane-profile" role="tab"><i class="bi bi-person me-1"></i>Profile</a>

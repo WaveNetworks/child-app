@@ -9,9 +9,33 @@
  * them into a Bootstrap dropdown appended at the right end. On resize the
  * layout is recalculated. When a hidden tab is active, the dropdown toggle
  * shows that tab's label and gets the active styling.
+ *
+ * Self-contained: it injects its own CSS (pages used to carry an inline copy).
+ *
+ * Fixed 2026-12-11 (owner: "More doesn't work, this is consistent with all new provisioned
+ * apps, need to fix source"): the nav kept overflow:hidden for good, so the More menu opened
+ * INSIDE the clipped strip and nothing in it could be seen or tapped. Now the strip clips only
+ * until the first layout (no flash of overflowing tabs), then .tabdrop-ready lets the menu out,
+ * and the menu is positioned with Popper's fixed strategy so no clipped ancestor can hide it.
  */
 (function () {
     'use strict';
+
+    var CSS =
+        '[data-tabdrop]{flex-wrap:nowrap!important;overflow:hidden}' +
+        '[data-tabdrop].tabdrop-ready{overflow:visible}' +
+        '[data-tabdrop] .nav-link{white-space:nowrap}' +
+        '.tabdrop-hidden{display:none!important}' +
+        '.tabdrop-more .dropdown-menu{min-width:12rem}' +
+        '.tabdrop-more .dropdown-item.active{font-weight:600}';
+    function injectCss() {
+        if (document.getElementById('tabdrop-css')) return;
+        var st = document.createElement('style');
+        st.id = 'tabdrop-css';
+        st.textContent = CSS;
+        (document.head || document.documentElement).appendChild(st);
+    }
+    injectCss();
 
     /**
      * Initialize tabdrop behavior on a single nav element.
@@ -25,7 +49,8 @@
         dropdown.className = 'nav-item dropdown tabdrop-more';
         dropdown.style.flexShrink = '0';
         dropdown.innerHTML =
-            '<a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false">' +
+            '<a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false"' +
+            ' data-bs-popper-config=\'{"strategy":"fixed"}\'>' +
             '<i class="bi bi-three-dots"></i> <span class="tabdrop-label">More</span></a>' +
             '<ul class="dropdown-menu dropdown-menu-end"></ul>';
         nav.appendChild(dropdown);
@@ -48,6 +73,7 @@
          * @private
          */
         function measureNaturalWidths() {
+            nav.classList.remove('tabdrop-ready');
             var savedOverflow = nav.style.overflow;
             nav.style.overflow = 'visible';
             items.forEach(function (li) { li.classList.remove('tabdrop-hidden'); li.style.flexShrink = '0'; });
@@ -96,7 +122,7 @@
 
             // If everything fits without the dropdown, nothing to do
             // Use 1px buffer to account for subpixel rounding
-            if (totalWidth < navWidth - 1) return;
+            if (totalWidth < navWidth - 1) { nav.classList.add('tabdrop-ready'); return; }
 
             // Tabs overflow -- figure out which ones go into the dropdown
             var usedWidth = 0;
@@ -112,7 +138,7 @@
                 }
             }
 
-            if (overflowing.length === 0) return;
+            if (overflowing.length === 0) { nav.classList.add('tabdrop-ready'); return; }
 
             // Show dropdown, hide overflowing tabs
             dropdown.style.display = '';
@@ -151,6 +177,8 @@
                 menuItem.appendChild(a);
                 menu.appendChild(menuItem);
             });
+
+            nav.classList.add('tabdrop-ready');
 
             // Style the dropdown toggle based on whether the active tab is inside it
             if (activeInDropdown) {
