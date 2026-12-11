@@ -201,7 +201,14 @@ if (!in_array($tab, $validTabs)) { $tab = 'profile'; }
                         <label for="email" class="form-label">Email address</label>
                         <input type="email" class="form-control" id="email" name="email"
                                value="<?= h($user['email'] ?? '') ?>" required>
+                        <div class="form-text">A new address takes effect once you confirm it from the email we send.</div>
                     </div>
+                    <?php if (!$is_oauth) { ?>
+                    <div class="mb-0 mt-3">
+                        <label for="profile_current_password" class="form-label">Current password <span class="text-muted small">(only to change your email)</span></label>
+                        <input type="password" class="form-control" id="profile_current_password" name="current_password" autocomplete="current-password">
+                    </div>
+                    <?php } ?>
                 </div>
                 <div class="card-footer">
                     <button type="submit" class="btn btn-primary">

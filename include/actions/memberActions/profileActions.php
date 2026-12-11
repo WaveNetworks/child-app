@@ -31,14 +31,17 @@ if (($_POST['action'] ?? '') == 'updateProfile') {
     if (!$email)      { $errs['email'] = 'Email is required.'; }
     if ($email && !valid_email($email)) { $errs['email'] = 'Please enter a valid email address.'; }
 
-    // Check email uniqueness (skip if unchanged)
-    if ($email && count($errs) <= 0) {
-        $current_user = get_user($uid);
-        if ($current_user && strtolower($email) !== strtolower($current_user['email'])) {
-            $existing = get_user_by_email($email);
-            if ($existing) {
-                $errs['email'] = 'This email address is already in use.';
-            }
+    // Email change: needs the current password and is applied only once the emailed link is
+    // confirmed (core emailChangeFunctions.php, security #2979); the session alone never moves it.
+    $current_user  = $uid ? get_user($uid) : null;
+    $email_changes = $current_user && $email && strtolower($email) !== strtolower($current_user['email']);
+    if ($email_changes && count($errs) <= 0) {
+        if (get_user_by_email($email)) {
+            $errs['email'] = 'This email address is already in use.';
+        } elseif (!function_exists('wn_email_change_request')) {
+            $errs['email'] = 'Email changes are unavailable right now. Please try again later.';
+        } elseif (!wn_email_change_check_password($current_user, $_POST['current_password'] ?? '')) {
+            $errs['current_password'] = 'Enter your current password to change your email address.';
         }
     }
 
@@ -52,15 +55,20 @@ if (($_POST['action'] ?? '') == 'updateProfile') {
             last_name  = '$s_last'
             WHERE user_id = '$uid'");
 
-        // Update email on admin main DB
-        $s_email = sanitize($email, SQL);
-        db_query("UPDATE user SET email = '$s_email' WHERE user_id = '$uid'");
+        $msg = 'Profile updated successfully.';
+        if ($email_changes) {
+            $why = wn_email_change_request($current_user, $email);
+            if ($why !== '') {
+                $_SESSION['error'] = $_SESSION['profile_error'] = $why;
+            } elseif (empty($current_user['password'])) {
+                $msg = 'Profile saved. To change your email, click the link we sent to your current address.';
+            } else {
+                $msg = 'Profile saved. Your email changes once you click the link we sent to the new address.';
+            }
+        }
 
-        // Update session so navbar reflects new email immediately
-        $_SESSION['email'] = $email;
-
-        $_SESSION['success']         = 'Profile updated successfully.';
-        $_SESSION['profile_success'] = 'Profile updated successfully.';
+        $_SESSION['success']         = $msg;
+        $_SESSION['profile_success'] = $msg;
     } else {
         $msg = implode('<br>', $errs);
         $_SESSION['error']         = $msg;
