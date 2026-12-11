@@ -18,7 +18,7 @@ if (($_POST['action'] ?? '') == 'liveSearch') {
     } elseif (strlen($q) < 2) {
         $data['results'] = [];
     } else {
-        $like = '%' . $q . '%';
+        $like = '%' . like_escape($q) . '%';
         $rows = child_db_query_prepared(
             "SELECT item_id, title, status, updated
              FROM items
