@@ -22,6 +22,16 @@ if (($action ?? null) == 'submitUserFeedback') {
             'user_id'     => $_SESSION['user_id'],
             'user_role'   => get_user_role_label(),
         ];
+        // Where it was sent from (feedback tab): the phone app's screen is a hash route, so the URL
+        // alone says only "index.html". Kept small and only if it is a JSON object.
+        $ctx = json_decode((string)($_POST['context_json'] ?? ''), true);
+        if (is_array($ctx)) {
+            $ctx = array_intersect_key($ctx, array_flip(['where', 'route', 'url', 'viewport_w', 'viewport_h']));
+            foreach (['where', 'route', 'url'] as $k) if (isset($ctx[$k])) $ctx[$k] = mb_substr((string)$ctx[$k], 0, 500);
+            if (isset($ctx['viewport_w'])) $opts['viewport_w'] = (int)$ctx['viewport_w'];
+            if (isset($ctx['viewport_h'])) $opts['viewport_h'] = (int)$ctx['viewport_h'];
+            $opts['context_json'] = json_encode($ctx, JSON_UNESCAPED_SLASHES);
+        }
 
         $fid = submit_feedback($message, $type, $opts);
         if ($fid !== false) {

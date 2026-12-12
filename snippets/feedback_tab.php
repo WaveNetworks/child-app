@@ -61,15 +61,27 @@ if (empty($_SESSION['user_id'])) return;
 </div>
 
 <script>
+// Which screen the feedback is about. In the phone app every screen lives at index.html and the
+// screen is the hash route (#/split?id=3), so the route wins; on the web it is ?page=, then the file.
+// (owner 2026-12-12: "feedback does not capture the actual page you are on, I'm on split and it just
+// says index.html"; fixed in child-app so every new app gets it.)
+function fbCurrentPage() {
+    var route = '';
+    var m = /^#\/([A-Za-z0-9_-]+)/.exec(window.location.hash || '');
+    if (m) route = window.location.hash;
+    var url = new URL(window.location.href);
+    var page = m ? m[1] : (url.searchParams.get('page') || url.pathname.split('/').pop().replace(/\.(php|html?)$/, '') || 'home');
+    if (page === 'index') page = 'home';
+    return { page: page, route: route, url: window.location.href };
+}
 (function() {
     // Show current page URL when offcanvas opens
     function updateFbPageUrl() {
         var el = document.getElementById('fbTabPageUrl');
         if (el) {
-            var url = new URL(window.location.href);
-            var page = url.searchParams.get('page') || url.pathname.split('/').pop() || 'home';
-            el.textContent = page;
-            el.title = window.location.href;
+            var here = fbCurrentPage();
+            el.textContent = here.page;
+            el.title = here.url;
         }
     }
     var oc = document.getElementById('feedbackOffcanvas');
@@ -97,7 +109,10 @@ function submitFeedbackTab() {
     apiPost('submitUserFeedback', {
         feedback_type: type,
         message: message,
-        page_url: window.location.href
+        page_url: window.location.href,
+        // route/where: core shows these as "Route:" / "Where:" in the change request and the builder task.
+        context_json: JSON.stringify((function () { var h = fbCurrentPage(); return { where: h.page, route: h.route, url: h.url,
+            viewport_w: window.innerWidth, viewport_h: window.innerHeight }; })())
     }, function (json) {
         btn.disabled = false;
         btn.innerHTML = '<i class="bi bi-send me-1"></i>Submit Feedback';
@@ -120,10 +135,9 @@ function resetFeedbackTab() {
     // Refresh the page URL in case they navigated
     var el = document.getElementById('fbTabPageUrl');
     if (el) {
-        var url = new URL(window.location.href);
-        var page = url.searchParams.get('page') || url.pathname.split('/').pop() || 'home';
-        el.textContent = page;
-        el.title = window.location.href;
+        var here = fbCurrentPage();
+        el.textContent = here.page;
+        el.title = here.url;
     }
 }
 </script>
