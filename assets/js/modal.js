@@ -138,3 +138,17 @@ function reloadModalThisForm(formName, gvars) {
         liftModal(e.target);
     }, true);
 })();
+
+// data-modal="modal=x&id=1" on a button/link opens that modal; with data-modal-form="formId" it submits
+// that form into the modal (reloadModalThisForm). Replaces onclick="modalView(...)", which the app's
+// script CSP blocks (script-src-attr 'none', nokemo task #2980).
+document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-modal]') : null;
+    if (!el) return;
+    e.preventDefault();
+    if (el.hasAttribute('data-modal-form')) {
+        reloadModalThisForm(el.getAttribute('data-modal-form'), el.getAttribute('data-modal'));
+    } else {
+        modalView(el.getAttribute('data-modal'));
+    }
+});

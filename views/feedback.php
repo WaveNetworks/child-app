@@ -42,7 +42,7 @@ $page_title = 'Feedback';
                         <textarea class="form-control" id="fbMessage" rows="5" placeholder="Describe the bug, share an idea, or tell us what you think..."></textarea>
                         <div class="form-text">Your feedback helps us improve. Be as specific as you can.</div>
                     </div>
-                    <button class="btn btn-primary w-100" id="fbSubmitBtn" onclick="submitFb()">
+                    <button class="btn btn-primary w-100" id="fbSubmitBtn">
                         <i class="bi bi-send me-1"></i>Send Feedback
                     </button>
                 </div>
@@ -50,7 +50,7 @@ $page_title = 'Feedback';
                     <i class="bi bi-check-circle text-success" style="font-size:3rem;"></i>
                     <h5 class="mt-3">Thank you!</h5>
                     <p class="text-muted mb-3">Your feedback has been received and will be reviewed by our team.</p>
-                    <button class="btn btn-outline-primary btn-sm" onclick="resetFbForm()">
+                    <button class="btn btn-outline-primary btn-sm" id="fbResetBtn">
                         <i class="bi bi-plus-lg me-1"></i>Send More Feedback
                     </button>
                 </div>
@@ -64,13 +64,13 @@ $page_title = 'Feedback';
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-clock-history me-1"></i> My Feedback</span>
                 <div class="d-flex gap-1">
-                    <select class="form-select form-select-sm" id="myFbFilterType" onchange="loadMyFeedback(1)" style="width:auto">
+                    <select class="form-select form-select-sm" id="myFbFilterType" style="width:auto">
                         <option value="">All Types</option>
                         <option value="bug">Bugs</option>
                         <option value="suggestion">Suggestions</option>
                         <option value="general">General</option>
                     </select>
-                    <select class="form-select form-select-sm" id="myFbFilterStatus" onchange="loadMyFeedback(1)" style="width:auto">
+                    <select class="form-select form-select-sm" id="myFbFilterStatus" style="width:auto">
                         <option value="">All Status</option>
                         <option value="new">New</option>
                         <option value="reviewed">Reviewed</option>
@@ -101,8 +101,8 @@ $page_title = 'Feedback';
             <div class="card-footer d-flex justify-content-between align-items-center">
                 <small class="text-muted" id="myFbInfo"></small>
                 <div>
-                    <button class="btn btn-sm btn-outline-secondary" id="myFbPrev" onclick="loadMyFeedback(myFbPage - 1)" disabled>&laquo;</button>
-                    <button class="btn btn-sm btn-outline-secondary" id="myFbNext" onclick="loadMyFeedback(myFbPage + 1)">&raquo;</button>
+                    <button class="btn btn-sm btn-outline-secondary" id="myFbPrev" disabled>&laquo;</button>
+                    <button class="btn btn-sm btn-outline-secondary" id="myFbNext">&raquo;</button>
                 </div>
             </div>
         </div>
@@ -110,7 +110,7 @@ $page_title = 'Feedback';
 
 </div>
 
-<script>
+<script<?= function_exists('wn_csp_nonce_attr') ? ' ' . wn_csp_nonce_attr() : '' ?>>
 (function () {
     'use strict';
 
@@ -229,4 +229,10 @@ $page_title = 'Feedback';
     loadMyFeedback(1);
 
 })();
+document.getElementById('fbSubmitBtn').addEventListener('click', submitFb);
+document.getElementById('fbResetBtn').addEventListener('click', resetFbForm);
+document.getElementById('myFbFilterType').addEventListener('change', function () { loadMyFeedback(1); });
+document.getElementById('myFbFilterStatus').addEventListener('change', function () { loadMyFeedback(1); });
+document.getElementById('myFbPrev').addEventListener('click', function () { loadMyFeedback(myFbPage - 1); });
+document.getElementById('myFbNext').addEventListener('click', function () { loadMyFeedback(myFbPage + 1); });
 </script>

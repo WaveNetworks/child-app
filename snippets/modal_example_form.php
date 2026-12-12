@@ -52,7 +52,7 @@
         </div>
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-primary btn-sm" onclick="reloadModalThisForm('feedbackForm', 'modal=example_form&action=sendFeedback')">
+        <button type="button" class="btn btn-primary btn-sm" data-modal-form="feedbackForm" data-modal="modal=example_form&amp;action=sendFeedback">
             <i class="bi bi-send me-1"></i> Send
         </button>
         <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>

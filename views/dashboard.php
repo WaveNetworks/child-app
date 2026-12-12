@@ -187,7 +187,7 @@ for ($i = 5; $i >= 0; $i--) {
 
 <!-- D3.js -->
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-<script>
+<script<?= function_exists('wn_csp_nonce_attr') ? ' ' . wn_csp_nonce_attr() : '' ?>>
 (function() {
     'use strict';
 

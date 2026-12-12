@@ -18,8 +18,10 @@ $core_asset = function ($rel) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <?php // Nonce-only script policy (core, nokemo task #2980): inline scripts need wn_csp_nonce_attr(), no on*= handlers (scripts/auth-csp-probe.php). Own views only.
+    if (function_exists('wn_csp_auth_meta') && realpath(dirname($current_page_file ?? '')) === realpath(__DIR__)) { echo wn_csp_auth_meta(); } ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script>
+    <script<?= function_exists('wn_csp_nonce_attr') ? ' ' . wn_csp_nonce_attr() : '' ?>>
     (function(){var s=localStorage.getItem('wn_color_mode');
     var m=s||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
     document.documentElement.setAttribute('data-bs-theme',m);})();

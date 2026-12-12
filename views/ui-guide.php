@@ -510,9 +510,9 @@ $page_title = 'UI Guide';
                 <div class="card-body">
                     <p class="text-muted small">Modals use the <code>modalView()</code> AJAX pattern. See the <a href="index.php?page=examples">Examples</a> page for live demos and code.</p>
                     <div class="d-flex flex-wrap gap-2">
-                        <button class="btn btn-primary btn-sm" onclick="modalView('modal=example_form')"><i class="bi bi-envelope me-1"></i> Form Modal</button>
-                        <button class="btn btn-outline-primary btn-sm" onclick="modalView('modal=item_detail&item_id=1')"><i class="bi bi-eye me-1"></i> Detail Modal</button>
-                        <button class="btn btn-outline-danger btn-sm" onclick="modalView('modal=confirm_delete&item_id=1')"><i class="bi bi-trash me-1"></i> Confirm Delete</button>
+                        <button class="btn btn-primary btn-sm" data-modal="modal=example_form"><i class="bi bi-envelope me-1"></i> Form Modal</button>
+                        <button class="btn btn-outline-primary btn-sm" data-modal="modal=item_detail&item_id=1"><i class="bi bi-eye me-1"></i> Detail Modal</button>
+                        <button class="btn btn-outline-danger btn-sm" data-modal="modal=confirm_delete&item_id=1"><i class="bi bi-trash me-1"></i> Confirm Delete</button>
                     </div>
 
                     <hr>
@@ -853,16 +853,16 @@ $page_title = 'UI Guide';
                 <div class="card-body">
                     <p class="text-muted small">Session flash messages auto-fire as toasts on page load. You can also trigger them from JS:</p>
                     <div class="d-flex flex-wrap gap-2 mb-3">
-                        <button class="btn btn-success btn-sm" onclick="showToast('success', 'Item saved successfully!')">
+                        <button class="btn btn-success btn-sm" data-toast-type="success" data-toast-msg="Item saved successfully!">
                             <i class="bi bi-check-circle me-1"></i> Success Toast
                         </button>
-                        <button class="btn btn-danger btn-sm" onclick="showToast('danger', 'Something went wrong.')">
+                        <button class="btn btn-danger btn-sm" data-toast-type="danger" data-toast-msg="Something went wrong.">
                             <i class="bi bi-x-circle me-1"></i> Error Toast
                         </button>
-                        <button class="btn btn-warning btn-sm" onclick="showToast('warning', 'Please check your input.')">
+                        <button class="btn btn-warning btn-sm" data-toast-type="warning" data-toast-msg="Please check your input.">
                             <i class="bi bi-exclamation-triangle me-1"></i> Warning Toast
                         </button>
-                        <button class="btn btn-info btn-sm" onclick="showToast('info', 'New updates available.')">
+                        <button class="btn btn-info btn-sm" data-toast-type="info" data-toast-msg="New updates available.">
                             <i class="bi bi-info-circle me-1"></i> Info Toast
                         </button>
                     </div>
@@ -1094,7 +1094,7 @@ $_SESSION['success'] = 'Done!';  // → green toast</code></pre>
     </div><!-- /page-nav-content -->
 </div><!-- /pageNavWrapper -->
 
-<script>
+<script<?= function_exists('wn_csp_nonce_attr') ? ' ' . wn_csp_nonce_attr() : '' ?>>
 // Initialize tooltips and popovers
 document.addEventListener('DOMContentLoaded', function() {
     // Tooltips

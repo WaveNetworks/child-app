@@ -118,3 +118,9 @@
         });
     });
 })();
+
+// data-toast-type="success" data-toast-msg="Saved" on a button shows that toast (replaces onclick="showToast(...)").
+document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-toast-msg]') : null;
+    if (el && typeof showToast === 'function') showToast(el.getAttribute('data-toast-type') || 'info', el.getAttribute('data-toast-msg'));
+});

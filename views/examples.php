@@ -22,13 +22,13 @@ $page_title = 'Examples';
             Each modal maps to a snippet file in <code>snippets/</code>.
         </p>
         <div class="d-flex flex-wrap gap-2">
-            <button type="button" class="btn btn-primary btn-sm" onclick="modalView('modal=example_form')">
+            <button type="button" class="btn btn-primary btn-sm" data-modal="modal=example_form">
                 <i class="bi bi-envelope me-1"></i> Form Modal
             </button>
-            <button type="button" class="btn btn-outline-primary btn-sm" onclick="modalView('modal=item_detail&item_id=1')">
+            <button type="button" class="btn btn-outline-primary btn-sm" data-modal="modal=item_detail&item_id=1">
                 <i class="bi bi-eye me-1"></i> Item Detail Modal
             </button>
-            <button type="button" class="btn btn-outline-danger btn-sm" onclick="modalView('modal=confirm_delete&item_id=1')">
+            <button type="button" class="btn btn-outline-danger btn-sm" data-modal="modal=confirm_delete&item_id=1">
                 <i class="bi bi-trash me-1"></i> Delete Confirmation Modal
             </button>
         </div>
@@ -37,13 +37,13 @@ $page_title = 'Examples';
 
         <h6>Usage</h6>
         <pre class="bg-dark text-light p-3 rounded small"><code>&lt;!-- Open a modal --&gt;
-&lt;button onclick="modalView('modal=example_form')"&gt;Open&lt;/button&gt;
+&lt;button data-modal="modal=example_form"&gt;Open&lt;/button&gt;
 
 &lt;!-- Pass parameters --&gt;
-&lt;button onclick="modalView('modal=item_detail&amp;item_id=5')"&gt;View Item&lt;/button&gt;
+&lt;button data-modal="modal=item_detail&amp;item_id=5"&gt;View Item&lt;/button&gt;
 
 &lt;!-- Submit form inside modal (stays open, shows validation) --&gt;
-&lt;button onclick="reloadModalThisForm('formId', 'modal=example_form&amp;action=sendFeedback')"&gt;Submit&lt;/button&gt;
+&lt;button data-modal-form="formId" data-modal="modal=example_form&amp;action=sendFeedback"&gt;Submit&lt;/button&gt;
 
 &lt;!-- In modal_controller.php, map the modal name to a snippet: --&gt;
 $modals = [
@@ -108,12 +108,12 @@ $modals = [
             </table>
     </div>
 </div>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.datatables.net/2.3.7/js/dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/2.3.7/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/3.0.4/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/3.0.4/js/responsive.bootstrap5.min.js"></script>
-<script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net@2.3.7/js/dataTables.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net-bs5@2.3.7/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net-responsive@3.0.4/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datatables.net-responsive-bs5@3.0.4/js/responsive.bootstrap5.min.js"></script>
+<script<?= function_exists('wn_csp_nonce_attr') ? ' ' . wn_csp_nonce_attr() : '' ?>>
 $(document).ready(function () {
     $('#exampleDataTable').DataTable({
         responsive: true,
@@ -209,7 +209,7 @@ $(document).ready(function () {
                                 <td><span class="badge bg-success">Active</span></td>
                                 <td>Admin</td>
                                 <td>
-                                    <button class="btn btn-sm btn-outline-primary" onclick="modalView('modal=example_form')">
+                                    <button class="btn btn-sm btn-outline-primary" data-modal="modal=example_form">
                                         <i class="bi bi-pencil"></i>
                                     </button>
                                 </td>
@@ -220,7 +220,7 @@ $(document).ready(function () {
                                 <td><span class="badge bg-warning">Pending</span></td>
                                 <td>Member</td>
                                 <td>
-                                    <button class="btn btn-sm btn-outline-primary" onclick="modalView('modal=example_form')">
+                                    <button class="btn btn-sm btn-outline-primary" data-modal="modal=example_form">
                                         <i class="bi bi-pencil"></i>
                                     </button>
                                 </td>
@@ -231,7 +231,7 @@ $(document).ready(function () {
                                 <td><span class="badge bg-secondary">Inactive</span></td>
                                 <td>Member</td>
                                 <td>
-                                    <button class="btn btn-sm btn-outline-primary" onclick="modalView('modal=example_form')">
+                                    <button class="btn btn-sm btn-outline-primary" data-modal="modal=example_form">
                                         <i class="bi bi-pencil"></i>
                                     </button>
                                 </td>

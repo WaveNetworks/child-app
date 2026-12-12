@@ -177,7 +177,7 @@ if (!in_array($tab, $validTabs)) { $tab = 'profile'; }
                 <input type="hidden" name="action" value="uploadProfileImage">
                 <input type="file" name="profile_image" id="profile_image_input"
                        accept="image/jpeg,image/png,image/webp,image/gif" class="d-none"
-                       onchange="document.getElementById('avatarForm').submit()">
+                       data-wn-autosubmit>
             </form>
 
             <hr class="my-0">
@@ -493,7 +493,7 @@ if (!in_array($tab, $validTabs)) { $tab = 'profile'; }
                     <form method="post" class="d-inline">
                         <input type="hidden" name="action" value="revokeSession">
                         <input type="hidden" name="device_id" value="<?= (int)$device['device_id'] ?>">
-                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Sign out this device" onclick="return confirm('Sign out this device?')">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Sign out this device" data-wn-confirm="Sign out this device?">
                             <i class="bi bi-x-lg"></i>
                         </button>
                     </form>
@@ -504,7 +504,7 @@ if (!in_array($tab, $validTabs)) { $tab = 'profile'; }
             <div class="card-footer">
                 <form method="post" class="d-inline">
                     <input type="hidden" name="action" value="revokeAllSessions">
-                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Sign out of all other devices?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" data-wn-confirm="Sign out of all other devices?">
                         <i class="bi bi-box-arrow-right me-1"></i>Sign out all others
                     </button>
                 </form>
@@ -652,7 +652,7 @@ if (!in_array($tab, $validTabs)) { $tab = 'profile'; }
 </div><!-- /.card -->
 
 <script src="../assets/js/tabdrop.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/tabdrop.js') ?>"></script>
-<script>
+<script<?= function_exists('wn_csp_nonce_attr') ? ' ' . wn_csp_nonce_attr() : '' ?>>
 // Enable delete button only when user types DELETE
 (function(){
     var input = document.getElementById('confirm_delete');

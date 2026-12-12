@@ -7,6 +7,9 @@
  * request's nonce run there. An inline <script> without the nonce, or an on*="" handler, in a page
  * rendered by the template (or a snippet it includes) would be blocked in the browser: fail here instead.
  *
+ * The app pages (views/template.php) run under the same policy for the app's own views: the same
+ * checks over views/*.php and snippets/*.php (the template, the feedback tab and modal snippets).
+ *
  * Usage: php scripts/auth-csp-probe.php [path to admin core, default ../admin]
  */
 
@@ -36,6 +39,16 @@ foreach (glob($root . '/auth/*.php') as $f) {
         $ok(!preg_match($unnonced, $sc) && !preg_match($handler, $sc),
             ($m[1] !== '' ? 'core ' : '') . "snippets/{$m[2]} (included by auth/" . basename($f) . ') has an un-nonced inline script or on*= handler');
     }
+}
+
+$vt = (string) @file_get_contents($root . '/views/template.php');
+$ok(preg_match('/<meta charset="UTF-8">\s*<\?php.{0,400}?wn_csp_auth_meta\(\)/s', $vt) && strpos($vt, '<script') > strpos($vt, 'wn_csp_auth_meta()'),
+    'views/template.php does not emit the script CSP first in <head>');
+foreach (array_merge(glob($root . '/views/*.php'), glob($root . '/snippets/*.php')) as $f) {
+    $rel = basename(dirname($f)) . '/' . basename($f);
+    $code = preg_replace('/<pre\b.*?<\/pre>/is', '', (string) file_get_contents($f));  // escaped code samples are text
+    $ok(!preg_match($unnonced, $code), "$rel has an inline <script> without the CSP nonce");
+    $ok(!preg_match($handler, $code), "$rel has an inline on*= handler (blocked by script-src-attr)");
 }
 
 if (is_file($core . '/include/common/cspFunctions.php')) {

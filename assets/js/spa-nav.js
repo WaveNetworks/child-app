@@ -251,6 +251,9 @@
                 Array.from(oldScript.attributes).forEach(function (attr) {
                     newScript.setAttribute(attr.name, attr.value);
                 });
+                // The fetched page's nonce belongs to another request: run under this page's (script CSP, nokemo task #2980).
+                var pageNonce = (document.querySelector('script[nonce]') || {}).nonce;
+                if (pageNonce) newScript.nonce = pageNonce;
                 newScript.textContent = oldScript.textContent;
                 oldScript.parentNode.replaceChild(newScript, oldScript);
             });

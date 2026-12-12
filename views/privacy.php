@@ -248,7 +248,7 @@ $privacy_error   = $_SESSION['privacy_error']   ?? ''; unset($_SESSION['privacy_
                 <?php if (count($active_devices) > 1) { ?>
                 <form method="post" class="d-inline">
                     <input type="hidden" name="action" value="revokeAllSessions">
-                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Sign out of all other devices?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" data-wn-confirm="Sign out of all other devices?">
                         <i class="bi bi-box-arrow-right me-1"></i>Sign out all others
                     </button>
                 </form>
@@ -279,7 +279,7 @@ $privacy_error   = $_SESSION['privacy_error']   ?? ''; unset($_SESSION['privacy_
                         <form method="post" class="d-inline">
                             <input type="hidden" name="action" value="revokeSession">
                             <input type="hidden" name="device_id" value="<?= (int)$device['device_id'] ?>">
-                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="Sign out this device" onclick="return confirm('Sign out this device?')">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="Sign out this device" data-wn-confirm="Sign out this device?">
                                 <i class="bi bi-x-lg"></i>
                             </button>
                         </form>
@@ -364,7 +364,7 @@ $privacy_error   = $_SESSION['privacy_error']   ?? ''; unset($_SESSION['privacy_
     </div>
 </div>
 
-<script>
+<script<?= function_exists('wn_csp_nonce_attr') ? ' ' . wn_csp_nonce_attr() : '' ?>>
 // Enable delete button only when user types DELETE
 (function(){
     var input = document.getElementById('confirm_delete');

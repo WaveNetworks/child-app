@@ -166,7 +166,7 @@ $rows = child_db_query_prepared(
                         <a href="index.php?page=items&action=edit&id=<?= (int) $item['item_id'] ?>" class="text-primary text-decoration-none me-2" title="Edit" style="font-size: 1rem;">
                             <i class="bi bi-pencil"></i>
                         </a>
-                        <form method="post" class="d-inline" onsubmit="return confirm('Delete this item?')">
+                        <form method="post" class="d-inline" data-wn-confirm="Delete this item?">
                             <input type="hidden" name="action" value="deleteItem">
                             <input type="hidden" name="item_id" value="<?= (int) $item['item_id'] ?>">
                             <button type="submit" class="btn btn-link text-danger p-0" title="Delete" style="font-size: 1rem;">

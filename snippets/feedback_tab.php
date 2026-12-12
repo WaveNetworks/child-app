@@ -47,7 +47,7 @@ if (empty($_SESSION['user_id'])) return;
                     <i class="bi bi-geo-alt me-1"></i>Page: <span id="fbTabPageUrl" class="text-break"></span>
                 </small>
             </div>
-            <button class="btn btn-primary w-100" id="fbTabSubmitBtn" onclick="submitFeedbackTab()">
+            <button class="btn btn-primary w-100" id="fbTabSubmitBtn">
                 <i class="bi bi-send me-1"></i>Submit Feedback
             </button>
         </div>
@@ -55,12 +55,12 @@ if (empty($_SESSION['user_id'])) return;
             <i class="bi bi-check-circle text-success" style="font-size:3rem;"></i>
             <h5 class="mt-3">Thank you!</h5>
             <p class="text-muted">Your feedback has been received.</p>
-            <button class="btn btn-outline-primary btn-sm" onclick="resetFeedbackTab()">Send More</button>
+            <button class="btn btn-outline-primary btn-sm" id="fbTabResetBtn">Send More</button>
         </div>
     </div>
 </div>
 
-<script>
+<script<?= function_exists('wn_csp_nonce_attr') ? ' ' . wn_csp_nonce_attr() : '' ?>>
 // Which screen the feedback is about. In the phone app every screen lives at index.html and the
 // screen is the hash route (#/split?id=3), so the route wins; on the web it is ?page=, then the file.
 // (owner 2026-12-12: "feedback does not capture the actual page you are on, I'm on split and it just
@@ -140,4 +140,6 @@ function resetFeedbackTab() {
         el.title = here.url;
     }
 }
+document.getElementById('fbTabSubmitBtn').addEventListener('click', submitFeedbackTab);
+document.getElementById('fbTabResetBtn').addEventListener('click', resetFeedbackTab);
 </script>
