@@ -142,6 +142,19 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
+          # 20i/StackCP throttles SSH logins: back-to-back logins (and other repos deploying at the same
+          # moment) get "Connection closed". Log in ONCE per deploy: every ssh/rsync in this job (later
+          # steps too) reuses that connection via ControlMaster; the login retries with backoff.
+          # Closed by the last step. Same pattern as nokemo 88eb31d4 (task #3047).
+          mkdir -p ~/.ssh/cm
+          printf 'Host *\n  ControlMaster auto\n  ControlPath ~/.ssh/cm/%%C\n  ControlPersist 1800\n  ServerAliveInterval 30\n' >> ~/.ssh/config
+          chmod 600 ~/.ssh/config
+          TARGET="${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}"
+          for attempt in 1 2 3 4 5; do
+            if ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no -fN "$TARGET"; then break; fi
+            [ "$attempt" = "5" ] && { echo "ERROR: could not log in to $TARGET after 5 tries."; exit 1; }
+            echo "SSH login refused (host throttle); waiting $((attempt * 20))s..."; sleep $((attempt * 20))
+          done
 
       # Emailed links (reset, confirm, sign-in) use this origin, never the request Host
       # header (task #2979 pattern 4). Repo variable CANONICAL_BASE_URL, e.g. https://foo.com
@@ -158,19 +171,24 @@ jobs:
           RSYNC_OPTS="-avz --chmod=D755,F644"
           SSH_CMD="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no"
           TARGET="${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}"
+          push() {   # push <opts> <src> <dest>: one retrying rsync over the shared connection
+            for attempt in 1 2 3 4; do
+              if rsync $1 -e "$SSH_CMD" "$2" "$TARGET:$3"; then return 0; fi
+              [ "$attempt" = "4" ] && { echo "ERROR: rsync $2 failed after 4 tries."; return 1; }
+              echo "rsync $2 failed, retrying in $((attempt * 15))s..."; sleep $((attempt * 15))
+              $SSH_CMD -O check "$TARGET" 2>/dev/null || $SSH_CMD -fN "$TARGET" || true
+            done
+          }
 
           echo "Deploying admin..."
-          rsync $RSYNC_OPTS --exclude='config/config.php' -e "$SSH_CMD" \
-            staging/admin/ $TARGET:public_html/admin/
+          push "$RSYNC_OPTS --exclude=config/config.php" staging/admin/ public_html/admin/
 
           echo "Deploying ${{ env.CHILD_APP_SLUG }}..."
-          rsync $RSYNC_OPTS --exclude='config/config.php' -e "$SSH_CMD" \
-            staging/${{ env.CHILD_APP_SLUG }}/ $TARGET:public_html/${{ env.CHILD_APP_SLUG }}/
+          push "$RSYNC_OPTS --exclude=config/config.php" staging/${{ env.CHILD_APP_SLUG }}/ public_html/${{ env.CHILD_APP_SLUG }}/
 
           # Optional framework deploy — uncomment if you checked out app-framework above
           # echo "Deploying app-framework..."
-          # rsync $RSYNC_OPTS -e "$SSH_CMD" \
-          #   staging/app-framework/ $TARGET:public_html/app-framework/
+          # push "$RSYNC_OPTS" staging/app-framework/ public_html/app-framework/
 
           echo "Deploy complete."
 
@@ -195,10 +213,17 @@ jobs:
             mount=$(jq -r '.mount // .slug // empty' "staging/sub/$r/subadmin.json")
             case "$mount" in ''|admin|"${{ env.CHILD_APP_SLUG }}"|*[!a-z0-9-]*) echo "::error::$r: bad mount '$mount'"; exit 1;; esac
             find "staging/sub/$r" -name '*.php' -not -path '*/.git/*' -print0 | xargs -0 -r -n1 php -l > /dev/null
-            rsync -az --delete --exclude='.git' --exclude='config/' \
-              -e "$SSH_CMD" "staging/sub/$r/" "$DEST:public_html/$mount/"
+            for attempt in 1 2 3 4; do
+              rsync -az --delete --exclude='.git' --exclude='config/' \
+                -e "$SSH_CMD" "staging/sub/$r/" "$DEST:public_html/$mount/" && break
+              [ "$attempt" = "4" ] && { echo "::error::rsync $r failed after 4 tries"; exit 1; }
+              sleep $((attempt * 15)); $SSH_CMD -O check "$DEST" 2>/dev/null || $SSH_CMD -fN "$DEST" || true
+            done
             echo "mounted $r at /$mount/"
             keep="$keep$mount "
           done
-          sleep 3
           $SSH_CMD "$DEST" "cd public_html && for f in */subadmin.json; do [ -f \"\$f\" ] || continue; d=\${f%%/*}; case '$keep' in *\" \$d \"*) ;; *) rm -f \"\$f\" && echo \"retired \$d\";; esac; done"
+
+      - name: Close shared SSH connection
+        if: always()
+        run: ssh -O exit "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" 2>/dev/null || true
