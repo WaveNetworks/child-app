@@ -75,6 +75,11 @@ jobs:
         run: python3 ../admin/scripts/code-audit/code-audit.py --ci . --baseline .code-audit-baseline.json --repo ${{ github.repository }}
         working-directory: ${{ env.CHILD_APP_SLUG }}
 
+      # Sign-in pages run under core's script CSP (nokemo task #2980): no un-nonced inline script or on*= handler.
+      - name: Sign-in CSP probe
+        run: php scripts/auth-csp-probe.php ../admin
+        working-directory: ${{ env.CHILD_APP_SLUG }}
+
       - name: Install child-app npm dependencies & build CSS
         run: |
           if [ -f package.json ]; then
