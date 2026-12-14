@@ -471,19 +471,21 @@ div.dt-container {
   margin-bottom: 0;
   font-size: 0.8rem;
 
+  // Mode-aware: --bs-emphasis-color-rgb is white in dark and black in light, so the
+  // trail can never go white-on-white on a light page (nokemo #3065).
   .breadcrumb-item a {
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(var(--bs-emphasis-color-rgb), 0.6);
     text-decoration: none;
 
-    &:hover { color: rgba(255, 255, 255, 0.85); }
+    &:hover { color: rgba(var(--bs-emphasis-color-rgb), 0.9); }
   }
 
   .breadcrumb-item.active {
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(var(--bs-emphasis-color-rgb), 0.75);
   }
 
   .breadcrumb-item + .breadcrumb-item::before {
-    color: rgba(255, 255, 255, 0.3);
+    color: rgba(var(--bs-emphasis-color-rgb), 0.45);
   }
 }
 
@@ -865,14 +867,6 @@ div.dt-container {
     color: rgba(0, 0, 0, 0.85);
   }
 
-  .breadcrumb {
-    .breadcrumb-item a {
-      color: rgba(0, 0, 0, 0.45);
-      &:hover { color: rgba(0, 0, 0, 0.8); }
-    }
-    .breadcrumb-item.active { color: rgba(0, 0, 0, 0.4); }
-    .breadcrumb-item + .breadcrumb-item::before { color: rgba(0, 0, 0, 0.3); }
-  }
 
   // Page-level secondary nav — light mode
   .page-nav .page-nav-profile {
