@@ -88,6 +88,14 @@ jobs:
           fi
         working-directory: ${{ env.CHILD_APP_SLUG }}
 
+      # One brand theme, readable in light AND dark, no theme picker (nokemo task #3070).
+      - name: Check app theme
+        run: |
+          if [ -f scripts/check-theme.php ] && [ -f assets/themes/glassmorphism/custom.css ]; then
+            php scripts/check-theme.php
+          fi
+        working-directory: ${{ env.CHILD_APP_SLUG }}
+
       - name: Prepare deploy staging
         run: |
           mkdir -p staging/admin staging/${{ env.CHILD_APP_SLUG }}

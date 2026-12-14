@@ -42,6 +42,18 @@
         ctx.restore();
     }
 
+    // A theme colour from the compiled stylesheet as [r, g, b] (#rgb, #rrggbb or rgb()).
+    function cssColor(name, fallback) {
+        var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        var m = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if (m) {
+            var hx = m[1].length === 3 ? m[1].replace(/(.)/g, '$1$1') : m[1];
+            return [parseInt(hx.slice(0, 2), 16), parseInt(hx.slice(2, 4), 16), parseInt(hx.slice(4, 6), 16)];
+        }
+        m = v.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i);
+        return m ? [+m[1], +m[2], +m[3]] : fallback;
+    }
+
     function draw() {
         var w = window.innerWidth;
         var h = window.innerHeight;
@@ -50,47 +62,18 @@
         ctx.clearRect(0, 0, w, h);
 
         if (dark) {
-            // ── Dark: deep nebula with colorful accents ─────────────────
-
-            // Base: deep blue-black
-            var grad = ctx.createRadialGradient(w * 0.3, h * 0.3, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
-            grad.addColorStop(0, '#1a1a4e');
-            grad.addColorStop(0.4, '#16213e');
-            grad.addColorStop(0.7, '#0f1629');
-            grad.addColorStop(1, '#0a0a1a');
-            ctx.fillStyle = grad;
+            // ── Dark: the brand's own ground (nokemo #3070) ─────────────
+            // No fixed palette here: the ground is the theme's dark --bs-body-bg and the
+            // one glow is --bs-primary, so dark mode is the brand, not a stock nebula.
+            var ground = cssColor('--bs-body-bg', [18, 18, 24]);
+            var accent = cssColor('--bs-primary', [99, 102, 241]);
+            ctx.fillStyle = 'rgb(' + ground.join(',') + ')';
             ctx.fillRect(0, 0, w, h);
 
-            // Indigo glow — bottom right
-            var g1 = ctx.createRadialGradient(w * 0.8, h * 0.75, 0, w * 0.8, h * 0.75, w * 0.5);
-            g1.addColorStop(0, 'rgba(99, 102, 241, 0.45)');
-            g1.addColorStop(0.4, 'rgba(99, 102, 241, 0.2)');
-            g1.addColorStop(1, 'transparent');
+            var g1 = ctx.createRadialGradient(w * 0.8, h * 0.8, 0, w * 0.8, h * 0.8, Math.max(w, h) * 0.6);
+            g1.addColorStop(0, 'rgba(' + accent.join(',') + ', 0.18)');
+            g1.addColorStop(1, 'rgba(' + accent.join(',') + ', 0)');
             ctx.fillStyle = g1;
-            ctx.fillRect(0, 0, w, h);
-
-            // Violet glow — top left
-            var g2 = ctx.createRadialGradient(w * 0.15, h * 0.2, 0, w * 0.15, h * 0.2, w * 0.45);
-            g2.addColorStop(0, 'rgba(139, 92, 246, 0.35)');
-            g2.addColorStop(0.4, 'rgba(139, 92, 246, 0.15)');
-            g2.addColorStop(1, 'transparent');
-            ctx.fillStyle = g2;
-            ctx.fillRect(0, 0, w, h);
-
-            // Cyan accent — top right
-            var g3 = ctx.createRadialGradient(w * 0.85, h * 0.15, 0, w * 0.85, h * 0.15, w * 0.35);
-            g3.addColorStop(0, 'rgba(6, 182, 212, 0.3)');
-            g3.addColorStop(0.5, 'rgba(6, 182, 212, 0.1)');
-            g3.addColorStop(1, 'transparent');
-            ctx.fillStyle = g3;
-            ctx.fillRect(0, 0, w, h);
-
-            // Rose accent — bottom left
-            var g4 = ctx.createRadialGradient(w * 0.1, h * 0.85, 0, w * 0.1, h * 0.85, w * 0.3);
-            g4.addColorStop(0, 'rgba(244, 63, 94, 0.2)');
-            g4.addColorStop(0.5, 'rgba(244, 63, 94, 0.08)');
-            g4.addColorStop(1, 'transparent');
-            ctx.fillStyle = g4;
             ctx.fillRect(0, 0, w, h);
 
             // Grid + arrows — light on dark

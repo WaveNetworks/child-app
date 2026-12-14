@@ -1,7 +1,7 @@
 <?php
 /**
  * views/template.php
- * Full HTML shell with sidebar + topnav + theme switcher.
+ * Full HTML shell with sidebar + topnav. One brand theme, no theme picker (nokemo #3070).
  * References admin's shared assets. Child-app-specific CSS loaded if present.
  * $current_page_file is set by app/index.php.
  */
@@ -150,13 +150,6 @@ $core_asset = function ($rel) {
                     <i class="bi bi-moon-fill"></i>
                 </button>
 
-                <!-- Theme switcher -->
-                <select class="form-select form-select-sm me-2" id="themeSelector" style="width: auto;"
-                        data-custom-css="../assets/themes/glassmorphism/custom.css<?php $__cv = @filemtime(__DIR__ . '/../assets/themes/glassmorphism/custom.css'); echo $__cv ? '?v=' . $__cv : ''; ?>"
-                        data-has-custom="<?= has_custom_theme() ? '1' : '0' ?>"
-                        data-registered-themes='<?= get_registered_themes_json() ?>'>
-                    <option value="custom">Custom</option>
-                </select>
 
                 <!-- User dropdown -->
                 <div class="dropdown me-2">
@@ -323,7 +316,7 @@ $core_asset = function ($rel) {
                     <dt class="text-muted">Framework</dt>
                     <dd>Bootstrap 5.3 + PHP</dd>
                     <dt class="text-muted">Theme</dt>
-                    <dd>Glassmorphism (Custom)</dd>
+                    <dd><?= h(ucwords(str_replace('-', ' ', 'child-app'))) ?> (one brand theme, light + dark)</dd>
                 </dl>
             </div>
         </div>
@@ -336,7 +329,6 @@ $core_asset = function ($rel) {
 <script src="<?= h($core_asset('assets/js/sidebar.js')) ?>"></script>
 <script src="<?= h($core_asset('assets/js/color-mode.js')) ?>"></script>
 <script src="../assets/js/modal.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/modal.js') ?>"></script>
-<script src="../assets/js/theme.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/theme.js') ?>"></script>
 <script src="../assets/js/toast.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/toast.js') ?>"></script>
 <!-- SCAFFOLD:DEMO-START -->
 <script src="../assets/js/search.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/search.js') ?>"></script>

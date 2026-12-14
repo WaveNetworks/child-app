@@ -85,3 +85,31 @@ $badge-font-weight: 600;
 $alert-bg-scale:     -90%;
 $alert-border-scale: -70%;
 $alert-color-scale:  30%;
+
+// >>> brand-dark (child-app scaffold, nokemo task #3070) >>>
+// Dark mode is the BRAND, not Bootstrap's stock grey. Bootstrap 5.3 keeps a parallel
+// *-dark palette (node_modules/bootstrap/scss/_variables-dark.scss); declaring nothing
+// hands the app its $gray-900 #212529. These derive the dark grounds from $primary with
+// plain mix() (tint-color()/shade-color() are not defined before the bootstrap import).
+// Put the brand's own dark tokens here when it has them. provision-app.sh appends this
+// block to an uploaded _variables.scss that has none, and scripts/check-theme.php fails
+// the deploy on a stock or unreadable dark mode.
+$primary:          #0d6efd !default;
+$app-ground-dark:  mix(#000, $primary, 88%) !default;
+$app-surface-dark: mix(#000, $primary, 78%) !default;
+$app-line-dark:    mix(#000, $primary, 62%) !default;
+$app-ink-dark:     mix(#fff, $primary, 92%) !default;
+$app-muted-dark:   mix(#fff, $primary, 68%) !default;
+
+$body-bg-dark:              $app-ground-dark !default;
+$body-color-dark:           $app-ink-dark !default;
+$body-secondary-color-dark: $app-muted-dark !default;
+$body-secondary-bg-dark:    $app-surface-dark !default;
+// Darker than the ground, so auth/template.php's card (on --bs-body-bg) still sits
+// ABOVE its page (on --bs-tertiary-bg) in dark, as it does in light.
+$body-tertiary-bg-dark:     mix(#000, $app-ground-dark, 35%) !default;
+$border-color-dark:         $app-line-dark !default;
+$link-color-dark:           mix(#fff, $primary, 45%) !default;
+$link-hover-color-dark:     mix(#fff, $primary, 65%) !default;
+$headings-color-dark:       null !default;
+// <<< brand-dark <<<

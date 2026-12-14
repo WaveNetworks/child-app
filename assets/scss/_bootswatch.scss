@@ -10,10 +10,25 @@
   -webkit-backdrop-filter: blur($blur);
 }
 
+// ─── SURFACES (light + dark) ─────────────────────────────────────────────────
+// Surfaces read these, defined once per mode, so a card can never keep a light
+// ground while its text follows dark mode (nokemo #3070). The dark values come
+// from the brand's dark tokens in _variables.scss.
+:root,
+[data-bs-theme="light"] {
+  --app-surface:      rgba(255, 255, 255, 0.06);
+  --app-surface-line: rgba(255, 255, 255, 0.08);
+}
+[data-bs-theme="dark"] {
+  --app-ground:       #{$app-ground-dark};
+  --app-surface:      #{rgba($app-surface-dark, 0.6)};
+  --app-surface-line: #{$app-line-dark};
+}
+
 // ─── CARDS ────────────────────────────────────────────────────────────────────
 .card {
-  @include glass(rgba(255, 255, 255, 0.06), 12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  @include glass(var(--app-surface), 12px);
+  border: 1px solid var(--app-surface-line);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 
   // Quartz-style: left accent bar only, kill other borders
@@ -499,6 +514,9 @@ div.dt-container {
 // Flip glass from white-on-dark to dark-on-light
 [data-bs-theme="light"] {
   color: rgba(0, 0, 0, 0.85);
+  // $body-color is the dark-first glass white, so Bootstrap derives a white secondary text
+  // from it; light mode needs its own (it was white on a white card on the sign-in).
+  --bs-secondary-color: rgba(0, 0, 0, 0.6);
 
   h1, h2, h3, h4, h5, h6,
   .h1, .h2, .h3, .h4, .h5, .h6 {
