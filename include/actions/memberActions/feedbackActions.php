@@ -36,7 +36,8 @@ if (($action ?? null) == 'submitUserFeedback') {
         $fid = submit_feedback($message, $type, $opts);
         if ($fid !== false) {
             $data['feedback_id'] = $fid;
-            $_SESSION['success'] = 'Thank you for your feedback!';
+            // No session success: both callers (feedback page, feedback tab) show their own
+            // thank-you, and apiPost() would add a second alert on top (task #3067).
         } else {
             $_SESSION['error'] = 'Failed to submit feedback. Please try again.';
         }
