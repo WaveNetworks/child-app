@@ -141,10 +141,7 @@ $page_title = 'Feedback';
         }, function (json) {
             btn.disabled = false;
             btn.innerHTML = '<i class="bi bi-send me-1"></i>Send Feedback';
-            if (json.error) {
-                showToast('danger', json.error);
-                return;
-            }
+            if (json.error) return;   // apiPost already showed it (nokemo task #3071)
             document.getElementById('fbFormContainer').style.display = 'none';
             document.getElementById('fbSuccessContainer').style.display = '';
             loadMyFeedback(1);

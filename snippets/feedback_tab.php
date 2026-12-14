@@ -116,14 +116,11 @@ function submitFeedbackTab() {
     }, function (json) {
         btn.disabled = false;
         btn.innerHTML = '<i class="bi bi-send me-1"></i>Submit Feedback';
-        if (json.error) {
-            if (typeof showToast === 'function') showToast('danger', json.error);
-            else alert(json.error);
-            return;
-        }
+        // apiPost already shows json.error / json.success (the action sets "Thank you for your
+        // feedback!"), so a toast here was the second of two (clonespeak TestFlight, nokemo task #3071).
+        if (json.error) return;
         document.getElementById('fbTabFormContainer').style.display = 'none';
         document.getElementById('fbTabSuccessContainer').style.display = '';
-        if (typeof showToast === 'function') showToast('success', 'Thank you for your feedback!');
     });
 }
 
