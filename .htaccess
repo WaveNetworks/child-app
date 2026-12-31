@@ -7,7 +7,7 @@
 
     # Block access to sensitive directories
     # scripts/ tools/ tests/ are CLI probes and seeders deployed with the app; never web-runnable (2026-12-11 audit)
-    RewriteRule ^(include|config|views|snippets|db_migrations|install|docker|scripts|tools|tests)(/|$) - [F,L]
+    RewriteRule ^(include|docs|config|views|snippets|db_migrations|install|docker|scripts|tools|tests)(/|$) - [F,L]
 
     # Pretty URLs (optional - index.php handles routing)
     RewriteCond %{REQUEST_FILENAME} !-f
@@ -26,7 +26,7 @@
 </FilesMatch>
 
 # Deny access to composer and package files
-<FilesMatch "^(composer\.(json|lock)|package\.json|package-lock\.json|deploy\.py|deploy_config\.py|deploy_config\.sample\.py|Dockerfile|docker-compose.*\.yml|CLAUDE\.md)$">
+<FilesMatch "^(composer\.(json|lock)|package\.json|package-lock\.json|deploy\.py|deploy_config\.py|deploy_config\.sample\.py|Dockerfile|docker-compose.*\.yml|setup_check\.php|.*\.md)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
